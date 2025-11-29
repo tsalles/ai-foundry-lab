@@ -1,0 +1,12 @@
+openai
+
+azure-identity
+
+azure-ai-projects>=1.1.0b6
+azure-ai-agents
+
+azure-ai-inference[opentelemetry]
+azure-monitor-opentelemetry
+opentelemetry-sdk
+
+python-dotenv

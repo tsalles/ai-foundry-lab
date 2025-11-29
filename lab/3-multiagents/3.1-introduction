@@ -1,0 +1,77 @@
+# **Parte 3 - Multiagentes**
+
+## **3.1 - Introdução a arquiteturas multiagentes**
+
+Chegou a hora de orquestrar vários agentes trabalhando em conjunto dentro do Azure AI Foundry. A partir deste módulo, partiremos do `sample3.py`, que constrói uma linha de produção com quatro agentes cooperando para analisar dados, gerar relatórios e propor recomendações. Antes de mergulhar no código, vamos entender quando e como usar multiagentes.
+
+---
+
+### **1. Por que multiagentes?**
+
+| Desafio | Motivo para usar múltiplos agentes |
+| --- | --- |
+| **Tarefas complexas e sequenciais** | Divide o problema em etapas menores (coleta, análise, narrativa, revisão...), cada uma com instruções especializadas. |
+| **Especialização** | Permite ajustar modelo, prompt, ferramentas e dados para cada especialidade (ex.: analista de dados com Code Interpreter, redator com estilo narrativo). |
+| **Governança e isolamento** | Cada agente possui permissões e conexões específicas. Fácil auditar quem fez o quê. |
+| **Escalabilidade** | Threads independentes por agente permitem paralelismo ou reutilização em múltiplos fluxos. |
+| **Observabilidade** | Runs e run steps por agente ajudam a detectar gargalos e melhorar instruções. |
+
+Use multiagentes quando houver claro **workflow** com etapas distintas, necessidade de **especialização** ou quando quiser compor respostas mais robustas combinando perspectivas diferentes. Para perguntas pontuais, um único agente ou chamada direta costuma ser suficiente.
+
+---
+
+### **2. Padrões de organização**
+
+1. **Pipeline linear** (conforme o `sample3.py`): cada agente entrega algo para o próximo agente, com um supervisor coordenando a ordem das chamadas.
+2. **Supervisor + especialistas**: um agente supervisor decide quais especialistas (cada um com ferramentas e dados próprios) devem atuar em cada rodada.
+3. **Ensemble paralelo**: vários agentes processam o mesmo pedido em paralelo (por exemplo, diferentes perspectivas) e outro agente consolida o resultado.
+4. **Agentes com funções externas**: um agente chama APIs ou automações via ferramentas, outro valida os resultados, um terceiro apresenta ao usuário.
+5. **Federated threads**: o mesmo agente participa de múltiplos threads e compartilha memória com uma camada de armazenamento (Search, Cosmos, etc.) para contextualizar decisões.
+
+Ao desenhar a arquitetura, defina:
+
+* **Escopo de cada agente** (instruções, modelo, ferramentas).
+* **Quem orquestra** (usuário direto, agente supervisor, scheduler externo).
+* **Como compartilhar dados** (transferência explícita via mensagens, arquivos ou conexões comuns).
+
+---
+
+### **3. Componentes do `sample3.py`**
+
+1. **Data Analyst Agent**: lê um dataset de vendas (injetado diretamente nas instruções neste exemplo) e produz insights estruturados. Pode usar `CodeInterpreterTool` para cálculos.
+2. **Report Generator Agent**: recebe os insights e cria narrativas claras para gestores.
+3. **Business Analyst Agent**: revisa o relatório, reforça a clareza e adiciona recomendações estratégicas.
+4. **Supervisor Agent**: coordena o fluxo (passo 1 → 2 → 3) usando `ConnectedAgentTool` para invocar cada especialista.
+
+Essa topologia é ótima para introduzir:
+
+* Delegação explícita (supervisor chama especialistas com IDs conhecidos).
+* Reuso de agentes já existentes (cada agente pode ser listado e monitorado individualmente).
+* Inserção de dados diferentes por etapa (por exemplo, anexar arquivos específicos ao analista de dados, mas não aos demais).
+
+---
+
+### **4. Boas práticas para multiagentes**
+
+1. **Planeje o workflow**: descreva as etapas em texto antes de implementá-las; isso vira a instrução do supervisor.
+2. **Limite ferramentas por agente**: menos ferramentas = menor superfície de erro e rastreabilidade mais clara.
+3. **Mensagens estruturadas**: padronize o formato de saída (listas numeradas, JSON, tópicos) para facilitar o consumo pelo próximo agente.
+4. **Logs e steps**: monitore `runs.list_steps` para entender quanto tempo cada etapa leva e detectar loops inesperados.
+5. **Reutilização**: armazene IDs dos agentes que valem a pena manter (por exemplo, analistas especializados), evitando recriação constante.
+6. **Falhas controladas**: o supervisor deve validar se recebeu conteúdo antes de passar adiante e tratar exceções para cada tool call.
+
+---
+
+### **5. Próximos passos**
+
+1. Confirme que os agentes especializados conseguem ser criados (execute `python sample3.py` e acompanhe os prints dos IDs/nomes).
+2. Observe o comportamento com diferentes prompts do usuário (pedindo relatórios específicos, focando em mercados/regiões).
+3. Prepare-se para o deep dive (`3.2-code-deepdive`) onde destrincharemos cada parte do script.
+4. Pense em variações: trocar a fonte de dados, incluir um agente de validação de compliance ou integrar ferramentas externas.
+
+---
+
+**Navegação**
+- [⬅️ Anterior: 2.4 – Image Deep Dive](../2-agents/2.4-image-deepdive.md)
+- [⬆️ Voltar ao índice da Parte 3](./README.md)
+- [➡️ Próximo: 3.2 – Deep Dive](./3.2-deepdive.md)

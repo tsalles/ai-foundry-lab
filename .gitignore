@@ -1,0 +1,36 @@
+# Python caches and artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Build / packaging
+build/
+dist/
+.eggs/
+*.egg-info/
+
+# IDE / editor folders
+.vscode/
+.idea/
+*.code-workspace
+
+# Environment & secret files
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+
+# Local data / logs
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
