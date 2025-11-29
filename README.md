@@ -2,7 +2,7 @@
 
 Este repositório reúne os roteiros práticos usados no laboratório de Azure AI Foundry. Cada módulo aprofunda uma habilidade: preparar o ambiente, operar agentes individuais, conectar fontes de conhecimento, trabalhar com multimodalidade e, por fim, orquestrar times multiagentes.
 
-## 📚 Tabela de Conteúdos
+## Tabela de Conteúdos
 
 | Seção | Descrição |
 | --- | --- |
