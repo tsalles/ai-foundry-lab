@@ -4,9 +4,8 @@ from dotenv import load_dotenv
 
 from azure.identity import DefaultAzureCredential
 from azure.ai.agents import AgentsClient
-from azure.ai.agents.models import FilePurpose, CodeInterpreterTool, MessageRole, ThreadRun
-
-from azure.ai.agents.models import FileInfo
+from azure.ai.agents.models import CodeInterpreterTool, MessageRole, ThreadRun
+from azure.ai.agents.models import FilePurpose, FileInfo
 
 load_dotenv()
 
@@ -58,7 +57,7 @@ def main():
 
             message = agent_client.messages.create(
                 thread_id=thread.id,
-                role="user",
+                role=MessageRole.USER,
                 content=user_prompt,
             )
 
@@ -68,6 +67,16 @@ def main():
                 print(f"Run failed: {run.last_error} for message: {message.id}")
                 continue
             
+            saved_files = []
+            for msg in agent_client.messages.list(thread_id=thread.id, run_id=run.id):
+                for img in msg.image_contents:
+                    filename = f"{img.image_file.file_id}.png"
+                    agent_client.files.save(file_id=img.image_file.file_id,
+                                            file_name=filename,
+                                            target_dir=os.path.join(f'outputs', agent.id))
+                    saved_files.append(filename)
+                    
+
             last_msg = agent_client.messages.get_last_message_text_by_role(
                 thread_id=thread.id,
                 role=MessageRole.AGENT,
@@ -75,8 +84,10 @@ def main():
 
             if last_msg:
                 print(f"Last Message: {last_msg.text.value}")
+                if saved_files:
+                    print(f"Saved files: {', '.join([os.path.join(f'outputs', agent.id, f) for f in saved_files])}")
 
-        # agent_client.delete_agent(agent.id)
+        agent_client.delete_agent(agent.id)
 
 
 if __name__ == '__main__': 
